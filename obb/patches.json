@@ -1,0 +1,110 @@
+[
+  {
+    "find": "import { useState, useEffect, useRef, useCallback }",
+    "replace": "import { inside as obbInside } from './visos-obb/geometry'\nimport { ObbLayer, asRect, supportsObb } from './visos-obb/ObbLayer'\nimport { RotateCwSquare } from 'lucide-react'\nimport { useState, useEffect, useRef, useCallback }"
+  },
+  {
+    "find": "type Tool = 'select'",
+    "replace": "type Tool = 'select' | 'obb'"
+  },
+  {
+    "find": "const [activeTool, setActiveTool] = useState<Tool>('select')",
+    "replace": "const [activeTool, setActiveTool] = useState<Tool>('select')\n  const canDrawObb = supportsObb(selectedDataset?.format || '')\n  const editingObb = activeTool === 'obb' && canDrawObb\n  const obbWrites = useRef<Promise<void>>(Promise.resolve())\n  useEffect(() => { if (!canDrawObb && activeTool === 'obb') setActiveTool('select') }, [canDrawObb, activeTool])"
+  },
+  {
+    "find": "    anns.forEach((ann, idx) => {",
+    "replace": "    anns.forEach((ann, idx) => {\n      if (editingObb && asRect(ann, img.width, img.height)) return"
+  },
+  {
+    "find": "  }, [zoom])",
+    "replace": "  }, [zoom, editingObb])"
+  },
+  {
+    "find": "  }, [annotations, selectedAnnotation, zoom, isImageLoading, keypointList])",
+    "replace": "  }, [annotations, selectedAnnotation, zoom, isImageLoading, keypointList, editingObb])"
+  },
+  {
+    "find": "    setHistoryIndex(h.length - 1)",
+    "replace": "    setHistoryIndex(h.length - 1)\n    if (editingObb && settings.autoSave) void saveAnnotations(false, anns)"
+  },
+  {
+    "find": "  const undo = () => {",
+    "replace": "  const undo = () => {\n    if (editingObb && historyIndex >= 0) {\n      const previous = historyIndex ? history[historyIndex - 1] : currentImage?.annotations || []\n      setAnnotations([...previous])\n      setSelectedAnnotation(null)\n      setHistoryIndex(historyIndex - 1)\n      if (settings.autoSave) void saveAnnotations(false, previous)\n      return\n    }"
+  },
+  {
+    "find": "  const saveAnnotations = async (andAdvance = false, explicitAnns?: Annotation[]) => {",
+    "replace": "  const saveAnnotations = (andAdvance = false, explicitAnns?: Annotation[]) => {\n    const next = obbWrites.current.then(() => persistAnnotations(andAdvance, explicitAnns))\n    obbWrites.current = next.catch(() => {})\n    return next\n  }\n\n  const persistAnnotations = async (andAdvance = false, explicitAnns?: Annotation[]) => {"
+  },
+  {
+    "find": "      const updated = allImages.map(img => img.id === currentImage.id ? { ...img, annotations: annsToSave } : img)",
+    "replace": "      if (selectedDatasetRef.current?.id !== selectedDataset.id) return\n      const updated = allImages.map(img => img.id === currentImage.id ? { ...img, annotations: annsToSave } : img)"
+  },
+  {
+    "find": "      if (e.key === 'b') setActiveTool('bbox')",
+    "replace": "      if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'o' && canDrawObb) {\n        e.preventDefault()\n        setActiveTool('obb')\n        setPolygonPoints([])\n        setTempBox(null)\n      }\n      if (e.key === 'b') setActiveTool('bbox')"
+  },
+  {
+    "find": "selectedDataset, navigateImage, localClasses])",
+    "replace": "selectedDataset, navigateImage, localClasses, editingObb, canDrawObb, historyIndex, settings.autoSave])"
+  },
+  {
+    "find": "              <Square className=\"w-4 h-4\" />\n            </Button>",
+    "replace": "              <Square className=\"w-4 h-4\" />\n            </Button>\n            <Button size=\"sm\" variant={editingObb ? 'default' : 'outline'} disabled={!canDrawObb}\n              aria-label=\"旋转框 (O)\" aria-pressed={editingObb}\n              title={canDrawObb ? '旋转框 (O) · 拖绘，拉角缩放，拖圆点旋转' : '旋转框需要可写的 YOLO 数据集'}\n              className=\"gap-1.5\" onClick={() => { setActiveTool('obb'); setPolygonPoints([]); setTempBox(null) }}>\n              <RotateCwSquare className=\"w-4 h-4\" />旋转框\n              <kbd className=\"text-[10px] opacity-75\">O</kbd>\n            </Button>"
+  },
+  {
+    "find": "                <span><kbd className=\"px-1 bg-muted rounded\">P</kbd>",
+    "replace": "                <span><kbd className=\"px-1 bg-muted rounded\">O</kbd> 旋转框</span>\n                <span><kbd className=\"px-1 bg-muted rounded\">P</kbd>"
+  },
+  {
+    "find": "              <canvas\n                ref={canvasRef}",
+    "replace": "              <div className=\"relative shrink-0 leading-none\">\n              <canvas\n                ref={canvasRef}"
+  },
+  {
+    "find": "              {activeTool === 'polygon' && (",
+    "replace": "              {editingObb && imageRef.current && (\n                <ObbLayer key={currentImage.id} width={imageRef.current.width} height={imageRef.current.height}\n                  annotations={annotations} selected={selectedAnnotation} select={setSelectedAnnotation}\n                  className={activeClass} classId={localClasses.indexOf(activeClass)}\n                  commit={(next, index) => { setAnnotations(next); saveToHistory(next); setSelectedAnnotation(index) }} />\n              )}\n              </div>\n              {activeTool === 'polygon' && ("
+  },
+  {
+    "find": "        <div ref={containerRef} className=\"flex-1 overflow-auto bg-muted/30 relative\">",
+    "replace": "        {editingObb && <div className=\"flex flex-wrap items-center gap-x-3 border-b bg-muted/30 px-3 py-1.5 text-xs text-muted-foreground\">\n          <b className=\"text-foreground\">OBB</b><span>空白处拖绘</span><span>拖框移动</span><span>拉角缩放</span>\n          <span>拖黄点旋转 · Shift 吸附 15°</span><span>Esc 取消</span>\n          <span className=\"ml-auto\">{isSaving ? '保存中…' : settings.autoSave ? '自动保存' : '手动保存'}</span>\n        </div>}\n        <div ref={containerRef} className=\"flex-1 overflow-auto bg-muted/30 relative\">"
+  },
+  {
+    "find": "className=\"min-h-full flex items-center justify-center p-4\"",
+    "replace": "className=\"min-h-full min-w-full w-max flex items-center justify-center p-4\""
+  },
+  {
+    "find": "<span className=\"text-[10px] text-muted-foreground capitalize shrink-0\">{",
+    "replace": "<span className=\"text-[10px] text-muted-foreground capitalize shrink-0\">{canDrawObb && imageRef.current && asRect(ann, imageRef.current.width, imageRef.current.height) ? '旋转框' : "
+  },
+  {
+    "find": "<Button size=\"sm\" variant=\"outline\" onClick={() => navigateImage('prev')} disabled={currentIndex === 0}>",
+    "replace": "<div className=\"flex items-center gap-1 shrink-0\">\n          <Button size=\"sm\" variant=\"outline\" onClick={() => navigateImage('prev')} disabled={currentIndex === 0}>"
+  },
+  {
+    "find": "<ChevronRight className=\"w-4 h-4\" /></Button>",
+    "replace": "<ChevronRight className=\"w-4 h-4\" /></Button>\n          </div>"
+  },
+  {
+    "find": "const navigateImage = useCallback(async (dir: 'prev' | 'next') => {",
+    "replace": "const navigateImage = useCallback(async (dir: 'prev' | 'next', saved = false) => {\n    if (!saved) await obbWrites.current"
+  },
+  {
+    "find": "if (settings.autoSave && selectedDataset && currentImage && annotations.length > 0) {",
+    "replace": "if (!saved && settings.autoSave && selectedDataset && currentImage && annotations.length > 0) {"
+  },
+  {
+    "find": "if (andAdvance && currentIndex < filteredImages.length - 1) {\n        await navigateImage('next')",
+    "replace": "if (andAdvance && currentIndex < filteredImages.length - 1) {\n        await navigateImage('next', true)"
+  },
+  {
+    "find": "const updated = allImages.map(img => img.id === currentImage.id ? { ...img, annotations: annsToSave } : img)",
+    "replace": "const updated = obbImages.current.map(img => img.id === currentImage.id ? { ...img, annotations: annsToSave, has_annotations: annsToSave.length > 0 } : img)\n      obbImages.current = updated"
+  },
+  {
+    "find": "const [allImages, setAllImages] = useState<ImageData[]>([])",
+    "replace": "const [allImages, setAllImages] = useState<ImageData[]>([])\n  const obbImages = useRef(allImages)\n  useEffect(() => { obbImages.current = allImages }, [allImages])"
+  },
+  {
+    "find": "      const ann = annotations[i]\n      if (ann.bbox && ann.bbox.length === 4) {",
+    "replace": "      const ann = annotations[i]\n      if (canDrawObb && imageRef.current) {\n        const rect = asRect(ann, imageRef.current.width, imageRef.current.height)\n        if (rect && obbInside(rect, {x:imgX, y:imgY})) {\n          setSelectedAnnotation(i)\n          setActiveTool('obb')\n          return\n        }\n      }\n      if (ann.bbox && ann.bbox.length === 4) {"
+  }
+]
