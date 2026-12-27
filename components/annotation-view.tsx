@@ -1533,9 +1533,8 @@ export function AnnotationView({ selectedDataset, apiUrl, imageCache, updateImag
             <Button size="sm" variant={editingObb ? 'default' : 'outline'} disabled={!canDrawObb}
               aria-label={ui("旋转框 (O)", "Oriented box (O)")} aria-pressed={editingObb}
               title={canDrawObb ? ui("旋转框 (O) · 拖绘，拉角缩放，拖圆点旋转", "Oriented box (O) · Drag to draw, drag corners to resize or the dot to rotate") : ui("旋转框需要可写的 YOLO 数据集", "Oriented boxes require a writable YOLO dataset")}
-              className="gap-1.5" onClick={() => { setActiveTool('obb'); setPolygonPoints([]); setTempBox(null) }}>
-              <RotateCwSquare className="w-4 h-4" />{ui("旋转框", "Oriented box")}
-              <kbd className="text-[10px] opacity-75">O</kbd>
+              onClick={() => { setActiveTool('obb'); setPolygonPoints([]); setTempBox(null) }}>
+              <RotateCwSquare className="w-4 h-4" />
             </Button>
             <Button size="sm" variant={activeTool === 'polygon' ? 'default' : 'outline'}
               onClick={() => { setActiveTool('polygon'); setPolygonPoints([]) }} title={ui("多边形 (P)", "Polygon (P)")}>

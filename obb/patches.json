@@ -49,7 +49,7 @@
   },
   {
     "find": "              <Square className=\"w-4 h-4\" />\n            </Button>",
-    "replace": "              <Square className=\"w-4 h-4\" />\n            </Button>\n            <Button size=\"sm\" variant={editingObb ? 'default' : 'outline'} disabled={!canDrawObb}\n              aria-label=\"旋转框 (O)\" aria-pressed={editingObb}\n              title={canDrawObb ? '旋转框 (O) · 拖绘，拉角缩放，拖圆点旋转' : '旋转框需要可写的 YOLO 数据集'}\n              className=\"gap-1.5\" onClick={() => { setActiveTool('obb'); setPolygonPoints([]); setTempBox(null) }}>\n              <RotateCwSquare className=\"w-4 h-4\" />旋转框\n              <kbd className=\"text-[10px] opacity-75\">O</kbd>\n            </Button>"
+    "replace": "              <Square className=\"w-4 h-4\" />\n            </Button>\n            <Button size=\"sm\" variant={editingObb ? 'default' : 'outline'} disabled={!canDrawObb}\n              aria-label=\"旋转框 (O)\" aria-pressed={editingObb}\n              title={canDrawObb ? '旋转框 (O) · 拖绘，拉角缩放，拖圆点旋转' : '旋转框需要可写的 YOLO 数据集'}\n              onClick={() => { setActiveTool('obb'); setPolygonPoints([]); setTempBox(null) }}>\n              <RotateCwSquare className=\"w-4 h-4\" />\n            </Button>"
   },
   {
     "find": "                <span><kbd className=\"px-1 bg-muted rounded\">P</kbd>",
