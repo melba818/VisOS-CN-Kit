@@ -4,6 +4,12 @@
 
 把一段视频做成能训练的 YOLO 数据集。从本地抽帧、预标注，到人检查错漏、旋转框校正和训练，这个仓库包含完整前端、后端、启动器和 AI 技能。首次使用只需下载这一个仓库。
 
+**[实战 01 · 用 YOLO 数羊](examples/s2e01-sheep/)** · [教学视频和航拍素材](https://github.com/melba818/VisOS-CN-Kit/releases/tag/s2e01-sheep)
+
+复制以下提示词给能联网和运行本机命令的 AI 助手。
+
+> 在 GitHub 找到 melba818/VisOS-CN-Kit，按 examples/s2e01-sheep 在本机复现数羊实验，自动下载素材、抽帧和预标，等我审核后再训练并对比整图和切片效果。
+
 基于 [Dan04ggg/VisOS](https://github.com/Dan04ggg/VisOS) 的独立社区版本。感谢上游作者提供数据管理、标注和训练工作台。
 
 ## 启动

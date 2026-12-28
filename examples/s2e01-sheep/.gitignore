@@ -1,0 +1,5 @@
+research_b/
+training/
+*.pt
+results.json
+__pycache__/
